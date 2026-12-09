@@ -29,13 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0 # Get all history to allow automatic versioning using MinVer
 
       - name: Download Dalamud
         run: |
-          mkdir -p ${{ env.DALAMUD_HOME }}
+          mkdir -p $env:DALAMUD_HOME
           curl -L https://goatcorp.github.io/dalamud-distrib/latest.zip -o latest.zip
-          unzip latest.zip -d ${{ env.DALAMUD_HOME }}          
+          unzip latest.zip -d $env:DALAMUD_HOME          
 
       # Install the .NET SDK indicated in the global.json file
       - name: Setup .NET
@@ -45,8 +46,8 @@ jobs:
 
       # Create the NuGet package in the folder from the environment variable NuGetDirectory
       - run: |
-          $env:DALAMUD_HOME = "${{ env.DALAMUD_HOME }}"
-          dotnet pack --configuration Release --output ${{ env.NuGetDirectory }}
+          $env:DALAMUD_HOME = "$env:DALAMUD_HOME"
+          dotnet pack --configuration Release --output $env:NuGetDirectory
 
       # Publish the NuGet package as an artifact, so they can be used in the following jobs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -60,11 +61,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Setup .NET
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 9.0.x
       - name: Run tests
         run: |
-          $env:DALAMUD_HOME = "${{ env.DALAMUD_HOME }}"
+          $env:DALAMUD_HOME = "$env:DALAMUD_HOME"
           dotnet test --configuration Release
